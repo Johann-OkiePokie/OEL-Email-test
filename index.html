@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Open Earth — Email Digest Showcase</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    /* Editorial workbench chrome styling */
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #F4F6F5;
+      color: #1D242A;
+      background-image:
+        linear-gradient(to right, rgba(29, 36, 42, 0.035) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(29, 36, 42, 0.035) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+
+    .font-display {
+      font-family: 'Space Grotesk', sans-serif;
+    }
+
+    .font-mono-meta {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Smooth viewport transition for email preview frame */
+    .preview-frame {
+      transition: max-width 220ms ease, box-shadow 220ms ease;
+    }
+
+    /* Subtle scrollbar for HTML drawer if opened */
+    .toast-enter {
+      animation: toastIn 180ms ease-out forwards;
+    }
+
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased">
+  <!-- Top Workbench Toolbar -->
+  <header class="sticky top-0 z-30 border-b border-[#D4D9D6] bg-white/95 backdrop-blur">
+    <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
+      <div class="flex items-center gap-3">
+        <span class="inline-flex h-2.5 w-2.5 rounded-full bg-[#3B593F]" aria-hidden="true"></span>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="font-display text-base font-semibold tracking-tight text-[#1D242A]">
+              Open Earth Email Digest Showcase
+            </h1>
+            <span class="font-mono-meta rounded border border-[#D4D9D6] bg-[#F4F6F5] px-1.5 py-0.5 text-[11px] text-[#596169]">
+              en-GB
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Controls: Edition, Viewport, Copy HTML -->
+      <div class="flex flex-wrap items-center gap-2">
+        <!-- Edition Toggle -->
+        <div class="inline-flex rounded-lg border border-[#D4D9D6] bg-[#F4F6F5] p-0.5" role="group" aria-label="Digest edition">
+          <button
+            id="btn-daily"
+            type="button"
+            onclick="setEdition('daily')"
+            class="rounded-md px-3 py-1.5 text-xs font-medium transition"
+          >
+            Daily Dispatch
+          </button>
+          <button
+            id="btn-weekly"
+            type="button"
+            onclick="setEdition('weekly')"
+            class="rounded-md px-3 py-1.5 text-xs font-medium transition"
+          >
+            Weekly Digest
+          </button>
+        </div>
+
+        <!-- Viewport Toggle -->
+        <div class="inline-flex rounded-lg border border-[#D4D9D6] bg-[#F4F6F5] p-0.5" role="group" aria-label="Viewport size">
+          <button
+            id="btn-desktop"
+            type="button"
+            onclick="setViewport('desktop')"
+            class="rounded-md px-2.5 py-1.5 text-xs font-medium transition"
+          >
+            Desktop
+          </button>
+          <button
+            id="btn-mobile"
+            type="button"
+            onclick="setViewport('mobile')"
+            class="rounded-md px-2.5 py-1.5 text-xs font-medium transition"
+          >
+            Mobile
+          </button>
+        </div>
+
+        <!-- Copy Email HTML -->
+        <button
+          id="btn-copy-html"
+          type="button"
+          onclick="copyEmailHtml()"
+          class="inline-flex items-center gap-1.5 rounded-lg bg-[#3B593F] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[#2F4732] transition"
+        >
+          <svg class="h-3.5 w-3.5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+            <path d="M7 3a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V3Z" />
+            <path d="M3 7a2 2 0 0 1 2-2v10h8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z" />
+          </svg>
+          <span id="copy-label">Copy Email HTML</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="mx-auto max-w-6xl px-4 py-6 sm:px-6">
+    <!-- Metadata Strip -->
+    <div class="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#D4D9D6] bg-white px-4 py-3 text-xs text-[#596169]">
+      <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
+        <span><strong class="font-medium text-[#1D242A]">Subject:</strong> <span id="meta-subject"></span></span>
+        <span class="hidden sm:inline text-[#D4D9D6]">|</span>
+        <span><strong class="font-medium text-[#1D242A]">Issue Date:</strong> <span class="font-mono-meta">30/12/2026</span></span>
+      </div>
+    </div>
+
+    <!-- Live Email Preview Container -->
+    <div class="flex justify-center">
+      <div
+        id="preview-shell"
+        class="preview-frame w-full rounded-2xl border border-[#D4D9D6] bg-[#EAEFED] p-3 sm:p-6 shadow-sm"
+        style="max-width: 720px;"
+      >
+        <div id="email-mount" class="mx-auto" style="max-width: 600px;"></div>
+      </div>
+    </div>
+
+    <!-- Collapsible Raw Email HTML Source Drawer -->
+    <section id="source-drawer" class="mt-6 hidden rounded-xl border border-[#D4D9D6] bg-[#0C1017] p-4 text-[#E5EAE7]">
+      <div class="mb-2 flex items-center justify-between">
+        <span class="font-mono-meta text-xs text-[#9AA5B1]">Table-based Email HTML (600px max-width, inline styles)</span>
+        <button
+          type="button"
+          onclick="copyEmailHtml()"
+          class="rounded border border-white/20 px-2.5 py-1 text-xs font-medium text-white hover:bg-white/10"
+        >
+          Copy source
+        </button>
+      </div>
+      <pre id="source-code" class="max-h-96 overflow-auto rounded-lg bg-black/40 p-3 font-mono-meta text-[11px] leading-relaxed text-[#D8E2DC]"></pre>
+    </section>
+  </main>
+
+  <!-- Non-blocking Toast Message Box -->
+  <div id="toast" class="pointer-events-none fixed bottom-5 right-5 z-50 hidden">
+    <div class="toast-enter flex items-center gap-2 rounded-lg border border-[#3B593F]/30 bg-[#0C1017] px-4 py-2.5 text-xs font-medium text-white shadow-lg">
+      <span class="h-2 w-2 rounded-full bg-[#B8862B]"></span>
+      <span id="toast-text">Copied</span>
+    </div>
+  </div>
+
+  <script>
+    const state = {
+      edition: 'daily',
+      viewport: 'desktop',
+      logoMode: 'svg',
+      sourceOpen: false
+    };
+
+    const SUBJECTS = {
+      daily: 'Open Earth Dispatch — 30/12/2026: M6.0 Jujuy, CME watch & sky roundup',
+      weekly: 'Open Earth Weekly — patterns, explainers & sky windows'
+    };
+
+    function getOpenEarthLogoHtml(mode = state.logoMode) {
+      const svgLogo = `
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="52" height="52" role="img" aria-label="Open Earth emblem" style="display:block;border-radius:10px;background-color:#F5F4EF;">
+          <rect width="100" height="100" rx="10" fill="#F5F4EF"/>
+          <!-- Multi-strand organic rings matching the uploaded Open Earth mark -->
+          <path d="M50 8 C76 8 92 27 92 52 C92 75 74 92 48 92 C23 92 8 74 8 49 C8 27 23 12 45 10" fill="none" stroke="#B8862B" stroke-width="2.1" stroke-linecap="round"/>
+          <path d="M55 12 C79 16 90 36 87 60 C84 80 65 90 42 88 C21 86 11 66 13 44 C15 24 31 13 51 13" fill="none" stroke="#2D3134" stroke-width="2.2" stroke-linecap="round"/>
+          <path d="M36 14 C61 9 84 22 89 47 C93 69 78 88 55 90 C31 92 12 75 11 52 C10 31 24 17 42 15" fill="none" stroke="#A15628" stroke-width="1.9" stroke-linecap="round"/>
+          <path d="M64 15 C81 26 88 49 82 70 C76 87 54 93 34 86 C16 80 10 59 16 39 C21 23 36 15 53 16" fill="none" stroke="#3B593F" stroke-width="2" stroke-linecap="round"/>
+          <path d="M29 20 C48 11 73 16 84 36 C93 53 86 76 68 86 C49 96 25 89 16 70 C8 54 14 34 27 23" fill="none" stroke="#9D8C6D" stroke-width="1.7" stroke-linecap="round"/>
+          <path d="M72 24 C86 39 87 62 74 78 C60 93 36 93 21 79 C8 66 9 43 22 28 C33 16 51 15 65 22" fill="none" stroke="#3B593F" stroke-width="1.6" stroke-linecap="round"/>
+          <path d="M44 18 C64 16 81 29 84 49 C87 68 74 84 54 86 C35 88 19 75 17 56 C16 39 27 24 42 20" fill="none" stroke="#B8862B" stroke-width="1.5" stroke-linecap="round"/>
+          <path d="M58 84 C38 89 20 78 16 58 C12 39 24 21 43 18 C62 15 80 27 83 47" fill="none" stroke="#2D3134" stroke-width="1.4" stroke-linecap="round"/>
+          <!-- Inner clean badge field for wordmark -->
+          <circle cx="50" cy="50" r="27" fill="#F5F4EF"/>
+          <text x="50" y="47" text-anchor="middle" font-family="'Space Grotesk',Arial,sans-serif" font-size="14.5" font-weight="700" letter-spacing="0.04em" fill="#2D3134">OPEN</text>
+          <text x="50" y="63" text-anchor="middle" font-family="'Space Grotesk',Arial,sans-serif" font-size="14.5" font-weight="700" letter-spacing="0.04em" fill="#2D3134">EARTH</text>
+          <!-- Subtle .LIVE pill at bottom-right -->
+          <rect x="64" y="75" width="25" height="12" rx="4" fill="#F5F4EF" stroke="#D4D9D6" stroke-width="0.8"/>
+          <text x="76.5" y="83.5" text-anchor="middle" font-family="'JetBrains Mono',Arial,sans-serif" font-size="6.8" font-weight="700" fill="#2D3134">.LIVE</text>
+        </svg>
+      `.trim();
+
+      if (mode === 'hosted') {
+        return `
+          <img
+            src="https://openearth.live/assets/logo-temp.jpg"
+            alt="Open Earth"
+            width="52"
+            height="52"
+            style="display:block;width:52px;height:52px;border-radius:10px;object-fit:cover;background-color:#F5F4EF;"
+            onerror="this.style.display='none';var f=this.nextElementSibling;if(f){f.style.display='block';}"
+          />
+          <span style="display:none;">${svgLogo}</span>
+        `;
+      }
+
+      return svgLogo;
+    }
+
+    function buildHeader(edition) {
+      const label = edition === 'daily' ? 'DAILY DISPATCH' : 'WEEKLY DIGEST';
+      const subtitle = edition === 'daily'
+        ? 'Live planet & space briefing · 30/12/2026'
+        : 'Patterns, explainers & what to watch · Week of 30/12/2026';
+
+      return `
+        <tr>
+          <td style="background-color:#0C1017;padding:18px 24px;border-top-left-radius:12px;border-top-right-radius:12px;">
+            <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
+              <tr>
+                <td style="width:60px;vertical-align:middle;">
+                  <div style="background-color:#F5F4EF;border-radius:10px;padding:3px;display:inline-block;">
+                    ${getOpenEarthLogoHtml(state.logoMode)}
+                  </div>
+                </td>
+                <td style="vertical-align:middle;padding-left:10px;">
+                  <div style="font-family:'JetBrains Mono',Consolas,monospace;font-size:10.5px;letter-spacing:0.08em;color:#D6A84F;font-weight:600;">
+                    ${label}
+                  </div>
+                  <div style="font-family:'Space Grotesk',Arial,sans-serif;font-size:18px;font-weight:700;color:#FFFFFF;line-height:1.2;">
+                    Open Earth
+                  </div>
+                  <div style="font-family:'Inter',Arial,sans-serif;font-size:11.5px;color:#B8C2CC;margin-top:2px;">
+                    ${subtitle}
+                  </div>
+                </td>
+                <td style="vertical-align:middle;text-align:right;">
+                  <a href="https://openearth.live" target="_blank" rel="noopener noreferrer" style="display:inline-block;border:1px solid rgba(255,255,255,0.22);color:#FFFFFF;font-family:'JetBrains Mono',Consolas,monospace;font-size:11px;text-decoration:none;padding:6px 10px;border-radius:6px;">
+                    Live map
+                  </a>
+                </td>
+              </tr>
+            </table>
+          </td>
+        </tr>
+      `;
+    }
+
+    /**
+     * Returns a compact 18x18px favicon mark for UK1TECH Cybersecurity.
+     * Uses an inline SVG U-mark by default for email-client reliability,
+     * with a hosted uk1tech-logo-300.png fallback helper for production ESPs.
+     */
+    function getUk1TechFaviconHtml(mode = state.logoMode) {
+      const svgFavicon = `
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18" role="img" aria-label="UK1TECH icon" style="display:inline-block;vertical-align:middle;border-radius:4px;">
+          <rect width="24" height="24" rx="4" fill="#2A65B3"/>
+          <path d="M8.5 5.5L6.5 7.5V14.5C6.5 17.5 8.9 19.5 12 19.5C15.1 19.5 17.5 17.5 17.5 14.5V4.5" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M8.5 5.5V14.2" fill="none" stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+      `.trim();
+
+      if (mode === 'hosted') {
+        return `
+          <img
+            src="https://openearth.live/assets/uk1tech-logo-300.png"
+            alt="UK1TECH"
+            width="18"
+            height="18"
+            style="display:inline-block;vertical-align:middle;width:18px;height:18px;border-radius:4px;object-fit:cover;background-color:#2A65B3;"
+            onerror="this.style.display='none';var f=this.nextElementSibling;if(f){f.style.display='inline-block';}"
+          />
+          <span style="display:none;vertical-align:middle;">${svgFavicon}</span>
+        `;
+      }
+
+      return svgFavicon;
+    }
+
+    /**
+     * UK1TECH Cybersecurity partner block placed at the top of the email.
+     */
+    function buildUk1TechSponsor() {
+      return `
+        <tr>
+          <td style="background-color:#FFFFFF;padding:16px 24px;border-bottom:1px solid #D4D9D6;">
+            <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#F4F6F5;border:1px solid #D4D9D6;border-radius:8px;">
+              <tr>
+                <td style="padding:12px 14px;">
+                  <div style="font-family:'JetBrains Mono',Consolas,monospace;font-size:10.5px;letter-spacing:0.06em;text-transform:uppercase;color:#3B593F;font-weight:700;margin-bottom:4px;line-height:1.4;">
+                    <span style="display:inline-block;vertical-align:middle;margin-right:6px;">${getUk1TechFaviconHtml(state.logoMode)}</span><span style="vertical-align:middle;">This month&#39;s sponsor &gt;&gt; UK1TECH Cybersecurity</span>
+                  </div>
+                  <div style="font-family:'Space Grotesk',Arial,sans-serif;font-size:14px;font-weight:700;color:#1D242A;margin-bottom:4px;">
+                    Make your digital environment safe and private — practical cybersecurity compliance and proactive protection for UK businesses.
+                  </div>
+                  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
+                    <tr>
+                      <td style="vertical-align:middle;">
+                        <a href="https://uk1tech.co.uk/" target="_blank" rel="noopener noreferrer" style="font-family:'JetBrains Mono',Consolas,monospace;font-size:11.5px;font-weight:600;color:#3B593F;text-decoration:underline;">
+                          Explore UK1TECH Cybersecurity →
+                        </a>
+                      </td>
+                      <td style="vertical-align:middle;text-align:right;padding-left:12px;">
+                        <a href="https://openearth.live/advertise" target="_blank" rel="noopener noreferrer" style="font-family:'Inter',Arial,sans-serif;font-size:10.5px;font-style:italic;font-weight:500;color:#3B593F;text-decoration:underline;white-space:nowrap;">
+                          (do you want to advertise in this space? click here!)
+                        </a>
+                      </td>
+                    </tr>
+                  </table>
+                </td>
+              </tr>
+            </table>
+          </td>
+        </tr>
+      `;
+    }
+
+    /**
+     * Reusable story card with agency attribution and direct article URL.
+     */
+    function buildStoryCard({ lane, badgeBg, badgeColor, title, summary, meta, agency, url, ctaLabel }) {
+      return `
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#FFFFFF;border:1px solid #D4D9D6;border-radius:8px;margin-bottom:14px;">
+          <tr>
+            <td style="padding:16px 18px;">
+              <div style="font-family:'JetBrains Mono',Consolas,monospace;font-size:10.5px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;display:inline-block;padding:3px 8px;border-radius:4px;background-color:${badgeBg};color:${badgeColor};margin-bottom:8px;">
+                ${lane}
+              </div>
+              <h2 style="font-family:'Space Grotesk',Arial,sans-serif;font-size:17px;line-height:1.3;font-weight:700;color:#1D242A;margin:0 0 7px 0;">
+                ${title}
+              </h2>
+              <p style="font-family:'Inter',Arial,sans-serif;font-size:13.5px;line-height:1.55;color:#1D242A;margin:0 0 10px 0;">
+                ${summary}
+              </p>
+              <div style="font-family:'JetBrains Mono',Consolas,monospace;font-size:11px;line-height:1.5;color:#596169;border-top:1px solid #EAEFED;padding-top:9px;margin-bottom:12px;">
+                ${meta} · Source: <strong style="color:#1D242A;">${agency}</strong>
+              </div>
+              <a href="${url}" target="_blank" rel="noopener noreferrer" style="display:inline-block;background-color:#B8862B;color:#FFFFFF;font-family:'Inter',Arial,sans-serif;font-size:12.5px;font-weight:600;text-decoration:none;padding:8px 14px;border-radius:6px;">
+                ${ctaLabel || 'Read full record'} →
+              </a>
+            </td>
+          </tr>
+        </table>
+      `;
+    }
+
+    /**
+     * Observation vs. forecast note + calm non-emergency disclaimer.
+     */
+    function buildSafetyAndMethodFooter(edition) {
+      return `
+        <tr>
+          <td style="background-color:#FFFFFF;padding:0 24px 20px 24px;">
+            <div style="background-color:#F4F6F5;border-left:3px solid #3B593F;padding:11px 14px;border-radius:0 6px 6px 0;margin-bottom:12px;">
+              <div style="font-family:'JetBrains Mono',Consolas,monospace;font-size:10.5px;font-weight:600;color:#3B593F;text-transform:uppercase;margin-bottom:3px;">
+                Observations vs. Forecasts
+              </div>
+              <p style="font-family:'Inter',Arial,sans-serif;font-size:12px;line-height:1.5;color:#596169;margin:0;">
+                Seismic parameters reflect recorded instrument observations and may be revised. Space-weather speeds, arrival windows, and Kp indices are model forecasts subject to change.
+              </p>
+            </div>
+            <p style="font-family:'Inter',Arial,sans-serif;font-size:11.5px;line-height:1.5;color:#596169;margin:0;">
+              <strong>Non-emergency notice:</strong> Open Earth digests are for situational awareness and editorial review, not emergency alerting. For active hazards, follow guidance from your local civil protection service or national meteorological and geological authorities.
+            </p>
+          </td>
+        </tr>
+        <tr>
+          <td style="background-color:#0C1017;padding:18px 24px;border-bottom-left-radius:12px;border-bottom-right-radius:12px;">
+            <div style="font-family:'JetBrains Mono',Consolas,monospace;font-size:11px;color:#B8C2CC;line-height:1.6;">
+              Open Earth · <a href="https://openearth.live" style="color:#D6A84F;text-decoration:none;">openearth.live</a> · ${edition === 'daily' ? 'Daily Dispatch' : 'Weekly Digest'}
+            </div>
+            <div style="font-family:'Inter',Arial,sans-serif;font-size:11px;color:#7C8794;margin-top:4px;">
+              You are receiving this global briefing because you subscribed to Social Flow digests. Manage preferences or unsubscribe at any time.
+            </div>
+          </td>
+        </tr>
+      `;
+    }
+
+    /**
+     * Generates the complete 600px table-based HTML for Daily Dispatch.
+     */
+    function buildDailyEmailHtml() {
+      const card1 = buildStoryCard({
+        lane: 'Earth',
+        badgeBg: '#E7EFE8',
+        badgeColor: '#3B593F',
+        title: 'M6.0 earthquake — Jujuy, Argentina',
+        summary: 'Recorded at 187 kilometres depth. Intermediate-depth events in this corridor often register over wide distances while producing lower surface shaking than shallow ruptures of equivalent magnitude.',
+        meta: '30/12/2026 · UTC review status: verified draft',
+        agency: 'USGS',
+        url: 'https://openearth.live/records/earth-m6-0-jujuy-argentina-2026-12-30',
+        ctaLabel: 'Open seismic record'
+      });
+
+      const card2 = buildStoryCard({
+        lane: 'Sky and Space',
+        badgeBg: '#F6EFE2',
+        badgeColor: '#8C6219',
+        title: 'Coronal mass ejection heading for Earth',
+        summary: 'Solar material travelling at 1,144 kilometres per second is forecast to reach Earth in roughly 1 day, with geomagnetic activity potentially peaking near Kp 4 if magnetic coupling is favourable.',
+        meta: '30/12/2026 · Model forecast window (~24h)',
+        agency: 'NOAA SWPC',
+        url: 'https://openearth.live/records/space-cme-watch-2026-12-30',
+        ctaLabel: 'View space-weather brief'
+      });
+
+      const card3 = buildStoryCard({
+        lane: 'Sky and Space Roundup',
+        badgeBg: '#E8EEF2',
+        badgeColor: '#1D242A',
+        title: 'Sky and space roundup — 30/12/2026',
+        summary: 'Includes orbital context for Asteroid 2026 YA3 alongside near-Earth tracking notes and daily observing summaries compiled from Social Flow.',
+        meta: '30/12/2026 · Daily lane roundup',
+        agency: 'NASA/JPL',
+        url: 'https://openearth.live/roundups/sky-and-space-2026-12-30',
+        ctaLabel: 'Read roundup'
+      });
+
+      const card4 = buildStoryCard({
+        lane: 'Volcanoes',
+        badgeBg: '#E7EFE8',
+        badgeColor: '#3B593F',
+        title: 'Elevated ash and degassing advisory — Pacific Rim',
+        summary: 'Aviation colour codes remain under active review across monitored vents where intermittent plume emissions and summit tremor have been reported by national observatories.',
+        meta: '30/12/2026 · Observatory status note',
+        agency: 'Smithsonian GVP / VAAC',
+        url: 'https://openearth.live/records/volcano-advisory-pacific-rim-2026-12-30',
+        ctaLabel: 'Read advisory'
+      });
+
+      const card5 = buildStoryCard({
+        lane: 'Environment',
+        badgeBg: '#E7EFE8',
+        badgeColor: '#3B593F',
+        title: 'Winter hydrological & coastal swell briefing',
+        summary: 'Merged satellite altimetry and gauge observations highlight elevated wave energy along exposed basins, warranting routine checks against local meteorological bulletins.',
+        meta: '30/12/2026 · Earth observation summary',
+        agency: 'Copernicus Marine',
+        url: 'https://openearth.live/records/ocean-swell-briefing-2026-12-30',
+        ctaLabel: 'View briefing'
+      });
+
+      return `
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="max-width:600px;width:100%;margin:0 auto;background-color:#FFFFFF;border:1px solid #D4D9D6;border-radius:12px;border-collapse:separate;">
+          ${buildHeader('daily')}
+          ${buildUk1TechSponsor()}
+          <tr>
+            <td style="background-color:#F4F6F5;padding:18px 20px 8px 20px;">
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin-bottom:14px;">
+                <tr>
+                  <td style="background-color:#FFFFFF;border:1px solid #D4D9D6;border-radius:8px;padding:10px 12px;width:33.33%;">
+                    <div style="font-family:'JetBrains Mono',Consolas,monospace;font-size:10px;color:#596169;">SEISMIC LEAD</div>
+                    <div style="font-family:'Space Grotesk',Arial,sans-serif;font-size:15px;font-weight:700;color:#1D242A;">M6.0 · 187 km</div>
+                  </td>
+                  <td style="width:8px;"></td>
+                  <td style="background-color:#FFFFFF;border:1px solid #D4D9D6;border-radius:8px;padding:10px 12px;width:33.33%;">
+                    <div style="font-family:'JetBrains Mono',Consolas,monospace;font-size:10px;color:#596169;">CME SPEED</div>
+                    <div style="font-family:'Space Grotesk',Arial,sans-serif;font-size:15px;font-weight:700;color:#B8862B;">1,144 km/s</div>
+                  </td>
+                  <td style="width:8px;"></td>
+                  <td style="background-color:#FFFFFF;border:1px solid #D4D9D6;border-radius:8px;padding:10px 12px;width:33.33%;">
+                    <div style="font-family:'JetBrains Mono',Consolas,monospace;font-size:10px;color:#596169;">KP OUTLOOK</div>
+                    <div style="font-family:'Space Grotesk',Arial,sans-serif;font-size:15px;font-weight:700;color:#3B593F;">Up to Kp 4</div>
+                  </td>
+                </tr>
+              </table>
+              ${card1}
+              ${card2}
+              ${card3}
+              ${card4}
+              ${card5}
+            </td>
+          </tr>
+          ${buildSafetyAndMethodFooter('daily')}
+        </table>
+      `;
+    }
+
+    /**
+     * Generates the complete 600px table-based HTML for Weekly Digest.
+     */
+    function buildWeeklyEmailHtml() {
+      const recapRows = `
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#FFFFFF;border:1px solid #D4D9D6;border-radius:8px;margin-bottom:14px;">
+          <tr>
+            <td style="padding:16px 18px;">
+              <div style="font-family:'JetBrains Mono',Consolas,monospace;font-size:10.5px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;color:#3B593F;margin-bottom:8px;">
+                Five-Story Weekly Recap
+              </div>
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
+                <tr>
+                  <td style="padding:8px 0;border-bottom:1px solid #EAEFED;">
+                    <div style="font-family:'JetBrains Mono',Consolas,monospace;font-size:10.5px;color:#596169;">EARTH · USGS</div>
+                    <a href="https://openearth.live/records/earth-m6-0-jujuy-argentina-2026-12-30" style="font-family:'Space Grotesk',Arial,sans-serif;font-size:14.5px;font-weight:700;color:#1D242A;text-decoration:none;">M6.0 earthquake — Jujuy, Argentina (187 km depth) →</a>
+                  </td>
+                </tr>
+                <tr>
+                  <td style="padding:8px 0;border-bottom:1px solid #EAEFED;">
+                    <div style="font-family:'JetBrains Mono',Consolas,monospace;font-size:10.5px;color:#596169;">SKY AND SPACE · NOAA SWPC</div>
+                    <a href="https://openearth.live/records/space-cme-watch-2026-12-30" style="font-family:'Space Grotesk',Arial,sans-serif;font-size:14.5px;font-weight:700;color:#1D242A;text-decoration:none;">Coronal mass ejection watch (1,144 km/s, ~1-day window, Kp 4) →</a>
+                  </td>
+                </tr>
+                <tr>
+                  <td style="padding:8px 0;border-bottom:1px solid #EAEFED;">
+                    <div style="font-family:'JetBrains Mono',Consolas,monospace;font-size:10.5px;color:#596169;">ROUNDUP · NASA/JPL</div>
+                    <a href="https://openearth.live/roundups/sky-and-space-2026-12-30" style="font-family:'Space Grotesk',Arial,sans-serif;font-size:14.5px;font-weight:700;color:#1D242A;text-decoration:none;">Sky and space roundup — 30/12/2026 (Asteroid 2026 YA3) →</a>
+                  </td>
+                </tr>
+                <tr>
+                  <td style="padding:8px 0;border-bottom:1px solid #EAEFED;">
+                    <div style="font-family:'JetBrains Mono',Consolas,monospace;font-size:10.5px;color:#596169;">VOLCANOES · SMITHSONIAN GVP / VAAC</div>
+                    <a href="https://openearth.live/records/volcano-advisory-pacific-rim-2026-12-30" style="font-family:'Space Grotesk',Arial,sans-serif;font-size:14.5px;font-weight:700;color:#1D242A;text-decoration:none;">Elevated ash and degassing advisory across monitored Pacific Rim vents →</a>
+                  </td>
+                </tr>
+                <tr>
+                  <td style="padding:8px 0;">
+                    <div style="font-family:'JetBrains Mono',Consolas,monospace;font-size:10.5px;color:#596169;">ENVIRONMENT · COPERNICUS MARINE</div>
+                    <a href="https://openearth.live/records/ocean-swell-briefing-2026-12-30" style="font-family:'Space Grotesk',Arial,sans-serif;font-size:14.5px;font-weight:700;color:#1D242A;text-decoration:none;">Winter hydrological &amp; coastal swell briefing from satellite altimetry →</a>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+        </table>
+      `;
+
+      const scienceExplained = `
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#FFFFFF;border:1px solid #D4D9D6;border-radius:8px;margin-bottom:14px;">
+          <tr>
+            <td style="padding:16px 18px;">
+              <div style="font-family:'JetBrains Mono',Consolas,monospace;font-size:10.5px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;color:#B8862B;margin-bottom:6px;">
+                Science Explained
+              </div>
+              <h2 style="font-family:'Space Grotesk',Arial,sans-serif;font-size:16.5px;font-weight:700;color:#1D242A;margin:0 0 6px 0;">
+                Why focal depth matters as much as magnitude
+              </h2>
+              <p style="font-family:'Inter',Arial,sans-serif;font-size:13px;line-height:1.58;color:#596169;margin:0;">
+                Seismic energy attenuates as it travels through the crust and upper mantle. An intermediate-depth event such as Jujuy (187 kilometres) distributes shaking differently from a shallow rupture, which is why agencies pair magnitude with depth and regional intensity maps.
+              </p>
+            </td>
+          </tr>
+        </table>
+      `;
+
+      const sponsorSlotPlaceholder = `
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#FFFFFF;border:1px dashed #B8862B;border-radius:8px;margin-bottom:14px;">
+          <tr>
+            <td style="padding:14px 16px;text-align:center;">
+              <div style="font-family:'JetBrains Mono',Consolas,monospace;font-size:10.5px;letter-spacing:0.07em;text-transform:uppercase;color:#8C6219;font-weight:600;margin-bottom:3px;">
+                Available Sponsor Slot · Weekly Edition
+              </div>
+              <div style="font-family:'Inter',Arial,sans-serif;font-size:12.5px;color:#596169;">
+                Reserve this secondary editorial placement for aligned science, climate, or resilience partners.
+              </div>
+            </td>
+          </tr>
+        </table>
+      `;
+
+      return `
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="max-width:600px;width:100%;margin:0 auto;background-color:#FFFFFF;border:1px solid #D4D9D6;border-radius:12px;border-collapse:separate;">
+          ${buildHeader('weekly')}
+          ${buildUk1TechSponsor()}
+          <tr>
+            <td style="background-color:#F4F6F5;padding:18px 20px 8px 20px;">
+              ${recapRows}
+              ${scienceExplained}
+              ${sponsorSlotPlaceholder}
+            </td>
+          </tr>
+          ${buildSafetyAndMethodFooter('weekly')}
+        </table>
+      `;
+    }
+
+    function getCurrentEmailHtml() {
+      return state.edition === 'daily' ? buildDailyEmailHtml() : buildWeeklyEmailHtml();
+    }
+
+    function render() {
+      const emailHtml = getCurrentEmailHtml();
+      document.getElementById('email-mount').innerHTML = emailHtml;
+      document.getElementById('meta-subject').textContent = SUBJECTS[state.edition];
+      document.getElementById('source-code').textContent = emailHtml.trim();
+
+      // Update edition button styles
+      const dailyBtn = document.getElementById('btn-daily');
+      const weeklyBtn = document.getElementById('btn-weekly');
+      const activeClasses = 'bg-white text-[#1D242A] shadow-sm';
+      const inactiveClasses = 'text-[#596169] hover:text-[#1D242A]';
+      dailyBtn.className = `rounded-md px-3 py-1.5 text-xs font-medium transition ${state.edition === 'daily' ? activeClasses : inactiveClasses}`;
+      weeklyBtn.className = `rounded-md px-3 py-1.5 text-xs font-medium transition ${state.edition === 'weekly' ? activeClasses : inactiveClasses}`;
+
+      // Update viewport button styles & frame width
+      const desktopBtn = document.getElementById('btn-desktop');
+      const mobileBtn = document.getElementById('btn-mobile');
+      const shell = document.getElementById('preview-shell');
+      desktopBtn.className = `rounded-md px-2.5 py-1.5 text-xs font-medium transition ${state.viewport === 'desktop' ? activeClasses : inactiveClasses}`;
+      mobileBtn.className = `rounded-md px-2.5 py-1.5 text-xs font-medium transition ${state.viewport === 'mobile' ? activeClasses : inactiveClasses}`;
+      shell.style.maxWidth = state.viewport === 'desktop' ? '720px' : '420px';
+    }
+
+    function setEdition(edition) {
+      state.edition = edition;
+      render();
+    }
+
+    function setViewport(viewport) {
+      state.viewport = viewport;
+      render();
+    }
+
+    function toggleLogoMode() {
+      state.logoMode = state.logoMode === 'svg' ? 'hosted' : 'svg';
+      render();
+    }
+
+    function toggleSourceDrawer() {
+      state.sourceOpen = !state.sourceOpen;
+      const drawer = document.getElementById('source-drawer');
+      const text = document.getElementById('source-toggle-text');
+      drawer.classList.toggle('hidden', !state.sourceOpen);
+      text.textContent = state.sourceOpen ? 'Hide HTML' : 'Inspect HTML';
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      const toastText = document.getElementById('toast-text');
+      toastText.textContent = message;
+      toast.classList.remove('hidden');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 2400);
+    }
+
+    function copyEmailHtml() {
+      const html = getCurrentEmailHtml().trim();
+      const textarea = document.createElement('textarea');
+      textarea.value = html;
+      textarea.setAttribute('readonly', '');
+      textarea.style.position = 'absolute';
+      textarea.style.left = '-9999px';
+      document.body.appendChild(textarea);
+      textarea.select();
+
+      try {
+        document.execCommand('copy');
+        showToast(`Copied ${state.edition === 'daily' ? 'Daily Dispatch' : 'Weekly Digest'} HTML`);
+      } catch (err) {
+        showToast('Could not copy automatically — open Inspect HTML to copy');
+      } finally {
+        document.body.removeChild(textarea);
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', render);
+  </script>
+</body>
+</html>
